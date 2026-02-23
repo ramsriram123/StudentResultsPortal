@@ -1,0 +1,233 @@
+﻿@model StudentResultsPortal.Models.Result
+
+@{
+    Layout = null;
+    ViewData["Title"] = "EduPortal | Edit Academic Record";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --emerald-600: #059669;
+            --emerald-50: #ecfdf5;
+            --slate-900: #0f172a;
+            --slate-100: #f1f5f9;
+            --text-slate: #475569;
+        }
+
+        body {
+            background-color: var(--slate-100);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--slate-900);
+            min-height: 100vh;
+        }
+
+        /* Header & Sidebar Consistency */
+        .admin-header {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0.75rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .sidebar-nav {
+            background: white;
+            height: calc(100vh - 65px);
+            border-right: 1px solid #e2e8f0;
+            padding: 2rem 1rem;
+            position: sticky;
+            top: 65px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: #64748b;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+
+            .nav-link.active {
+                color: white;
+                background: var(--emerald-600);
+            }
+
+        /* Form Container */
+        .edit-card {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .edit-banner {
+            background: var(--slate-900);
+            color: white;
+            padding: 2rem 3rem;
+        }
+
+        .form-body {
+            padding: 3rem;
+        }
+
+        .form-label {
+            font-weight: 700;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-slate);
+            margin-bottom: 8px;
+        }
+
+        .form-control-custom {
+            border: 2px solid #f1f5f9;
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+            .form-control-custom:focus {
+                border-color: var(--emerald-600);
+                background: white;
+                box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.1);
+            }
+
+        /* GPA/CGPA Highlight Box */
+        .highlight-input-box {
+            background: var(--emerald-50);
+            border: 2px solid var(--emerald-600);
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .btn-update {
+            background: var(--emerald-600);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 12px;
+            font-weight: 800;
+            transition: 0.3s;
+        }
+
+            .btn-update:hover {
+                background: #047857;
+                transform: translateY(-2px);
+                box-shadow: 0 10px 15px rgba(5, 150, 105, 0.2);
+            }
+    </style>
+</head>
+<body>
+
+    <header class="admin-header d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-3">
+            <div class="bg-dark p-2 rounded-3">
+                <i class="fas fa-edit text-white"></i>
+            </div>
+            <h4 class="m-0 fw-800 tracking-tight">EduPortal <span class="text-muted fw-400">Admin</span></h4>
+        </div>
+        <img src="https://ui-avatars.com/api/?name=Admin&background=059669&color=fff" class="rounded-circle border" width="38">
+    </header>
+
+    <div class="container-fluid">
+        <div class="row">
+            <nav class="col-md-2 d-none d-md-block sidebar-nav">
+                <a class="nav-link" asp-controller="Admin" asp-action="Dashboard"><i class="fas fa-chart-pie"></i> Dashboard</a>
+                <a class="nav-link" asp-controller="Admin" asp-action="AddStudent"><i class="fas fa-plus-circle"></i> Enrollment</a>
+                <a class="nav-link active" asp-controller="Admin" asp-action="AddResult"><i class="fas fa-file-signature"></i> Manage Results</a>
+                <a class="nav-link" asp-controller="Admin" asp-action="AllStudentsData"><i class="fas fa-users"></i> Student Directory</a>
+            </nav>
+
+            <main class="col-md-10 p-5">
+                <div class="edit-card">
+                    <div class="edit-banner d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="fw-800 m-0">Modify Transcript</h2>
+                            <p class="text-white-50 m-0 small">Updating record for Roll: @Model.RollNo</p>
+                        </div>
+                        <i class="fas fa-pen-nib fa-2x opacity-25"></i>
+                    </div>
+
+                    <div class="form-body">
+                        <form asp-action="EditResult" method="post">
+                            <input type="hidden" asp-for="Id" />
+
+                            <div class="row mb-5">
+                                <div class="col-md-6 mb-4">
+                                    <label class="form-label">Student Roll Number</label>
+                                    <input asp-for="RollNo" class="form-control-custom w-100" readonly style="background-color: #e2e8f0; cursor: not-allowed;" />
+                                    <small class="text-muted">Roll Number cannot be modified once registered.</small>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <label class="form-label">Current Academic Year</label>
+                                    <select asp-for="Year" class="form-select form-control-custom">
+                                        <option value="1">Year 1 (Freshman)</option>
+                                        <option value="2">Year 2 (Sophomore)</option>
+                                        <option value="3">Year 3 (Junior)</option>
+                                        <option value="4">Year 4 (Senior)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-5">
+                                <h6 class="fw-800 text-uppercase small text-muted mb-4 border-bottom pb-2">Semester Score Breakdown</h6>
+                                <div class="row g-3">
+                                    @for (int i = 1; i <= 8; i++)
+                                    {
+                                        var fieldName = "Sem" + i;
+                                        <div class="col-md-3">
+                                            <div class="p-3 bg-light rounded-3 text-center border">
+                                                <label class="d-block tiny fw-bold text-muted mb-2">SEM @i</label>
+                                                <input name="@fieldName" value="@Model.GetType().GetProperty(fieldName).GetValue(Model)"
+                                                       class="form-control text-center fw-bold border-0 bg-transparent" type="number" step="0.01" />
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="highlight-input-box d-flex align-items-center justify-content-between mb-5">
+                                <div>
+                                    <h5 class="fw-800 m-0" style="color: var(--emerald-600)">Final CGPA Score</h5>
+                                    <p class="small text-muted m-0">Modify the cumulative average manually if required.</p>
+                                </div>
+                                <div class="w-25">
+                                    <input asp-for="CGPA" class="form-control form-control-custom text-center fs-4"
+                                           style="border-color: var(--emerald-600); color: var(--emerald-600);" step="0.01" />
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-3 justify-content-end pt-4 border-top">
+                                <a asp-action="AllResultData" class="btn btn-light px-4 fw-bold">Discard</a>
+                                <button type="submit" class="btn-update">
+                                    <i class="fas fa-save me-2"></i> Update Record
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+</body>
+</html>

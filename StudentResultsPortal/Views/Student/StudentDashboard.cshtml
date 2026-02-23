@@ -1,0 +1,28 @@
+﻿@model IEnumerable<StudentResultsPortal.Models.Result>
+
+<h2>Student Result</h2>
+
+<table class="table table-bordered">
+
+    <tr>
+        <th>Year</th>
+        <th>Sem1</th>
+        <th>Sem2</th>
+        <th>Sem3</th>
+        <th>Sem4</th>
+        <th>CGPA</th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.Year</td>
+            <td>@item.Sem1</td>
+            <td>@item.Sem2</td>
+            <td>@item.Sem3</td>
+            <td>@item.Sem4</td>
+            <td>@item.CGPA</td>
+        </tr>
+    }
+
+</table>

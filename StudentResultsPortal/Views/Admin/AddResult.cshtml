@@ -1,0 +1,249 @@
+﻿@model StudentResultsPortal.Models.Result
+
+@{
+    Layout = null;
+    ViewData["Title"] = "EduPortal | Result Management";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --emerald-600: #059669;
+            --emerald-50: #ecfdf5;
+            --slate-900: #0f172a;
+            --slate-100: #f1f5f9;
+            --text-slate: #475569;
+        }
+
+        body {
+            background-color: var(--slate-100);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--slate-900);
+            min-height: 100vh;
+        }
+
+        /* Sidebar & Header consistent with Directory */
+        .admin-header {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0.75rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .sidebar-nav {
+            background: white;
+            height: calc(100vh - 65px);
+            border-right: 1px solid #e2e8f0;
+            padding: 2rem 1rem;
+            position: sticky;
+            top: 65px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: #64748b;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            transition: 0.25s ease;
+        }
+
+            .nav-link:hover, .nav-link.active {
+                color: var(--emerald-600);
+                background: var(--emerald-50);
+            }
+
+            .nav-link.active {
+                color: white;
+                background: var(--emerald-600);
+            }
+
+        /* Custom Input Styling */
+        .sem-card {
+            background: white;
+            border: 2px solid #f1f5f9;
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: 0.3s;
+            position: relative;
+        }
+
+            .sem-card:hover {
+                border-color: var(--emerald-600);
+                transform: translateY(-5px);
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            }
+
+        .sem-label {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--text-slate);
+            letter-spacing: 0.5px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .form-control-custom {
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            border-radius: 8px;
+            font-weight: 700;
+            text-align: center;
+            color: var(--emerald-600);
+        }
+
+        /* Final Score Highlight */
+        .score-summary-card {
+            background: var(--slate-900);
+            border-radius: 20px;
+            padding: 2.5rem;
+            color: white;
+            margin-top: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .cgpa-input {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.2);
+            color: #10b981;
+            font-size: 2rem;
+            font-weight: 800;
+            border-radius: 12px;
+            width: 150px;
+            text-align: center;
+        }
+
+        .btn-save {
+            background: var(--emerald-600);
+            color: white;
+            border: none;
+            padding: 12px 40px;
+            border-radius: 10px;
+            font-weight: 700;
+            transition: 0.3s;
+        }
+
+            .btn-save:hover {
+                background: #047857;
+                transform: scale(1.02);
+            }
+    </style>
+</head>
+<body>
+
+    <header class="admin-header d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-3">
+            <div class="bg-dark p-2 rounded-3">
+                <i class="fas fa-chart-line text-white"></i>
+            </div>
+            <h4 class="m-0 fw-800 tracking-tight">EduPortal <span class="text-muted fw-400">Admin</span></h4>
+        </div>
+        <img src="https://ui-avatars.com/api/?name=Admin&background=059669&color=fff" class="rounded-circle border" width="38">
+    </header>
+
+    <div class="container-fluid">
+        <div class="row">
+            <nav class="col-md-2 d-none d-md-block sidebar-nav">
+                <a class="nav-link" asp-controller="Admin" asp-action="Dashboard">
+                    <i class="fas fa-chart-pie"></i> Dashboard
+                </a>
+                <a class="nav-link" asp-controller="Admin" asp-action="AddStudent">
+                    <i class="fas fa-plus-circle"></i> Enrollment
+                </a>
+                <a class="nav-link active" asp-controller="Admin" asp-action="AddResult">
+                    <i class="fas fa-file-signature"></i> Manage Results
+                </a>
+                <a class="nav-link" asp-controller="Admin" asp-action="AllStudentsData">
+                    <i class="fas fa-users"></i> Student Directory
+                </a>
+            </nav>
+
+            <main class="col-md-10 p-5">
+                <div class="mb-5">
+                    <h2 class="fw-800">Transcript Entry</h2>
+                    <p class="text-muted">Update semester-wise GPA and calculate cumulative performance.</p>
+                </div>
+
+                <form asp-action="AddResult" method="post">
+                    <div class="bg-white p-4 rounded-4 shadow-sm mb-4">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold small text-uppercase">Student Roll Number</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="fas fa-search"></i></span>
+                                    <input asp-for="RollNo" class="form-control bg-light border-0" placeholder="Search Roll Number..." required />
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold small text-uppercase">Academic Year</label>
+                                <select asp-for="Year" class="form-select bg-light border-0">
+                                    <option value="1">1st Year (Freshman)</option>
+                                    <option value="2">2nd Year (Sophomore)</option>
+                                    <option value="3">3rd Year (Junior)</option>
+                                    <option value="4">4th Year (Senior)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h5 class="fw-800 mb-4 text-emerald-600">Semester breakdown</h5>
+                    <div class="row g-4">
+                        @for (int i = 1; i <= 8; i++)
+                        {
+                            var propName = "Sem" + i;
+                            <div class="col-md-3">
+                                <div class="sem-card">
+                                    <span class="sem-label">Semester @i</span>
+                                    <input name="@propName" class="form-control form-control-custom" type="number" step="0.01" min="0" max="10" placeholder="0.00" />
+                                    <i class="fas fa-graduation-cap position-absolute top-0 end-0 m-3 opacity-25"></i>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="score-summary-card">
+                        <div>
+                            <h3 class="fw-800 mb-1">Final Calculation</h3>
+                            <p class="text-white-50 m-0">Review the cumulative grade point average carefully.</p>
+                        </div>
+                        <div class="d-flex align-items-center gap-4">
+                            <div class="text-end">
+                                <label class="d-block small text-uppercase fw-bold opacity-75">Final CGPA</label>
+                                <input asp-for="CGPA" class="cgpa-input" placeholder="0.00" />
+                            </div>
+                            <div class="vr opacity-25 h-100"></div>
+                            <div class="d-flex flex-column gap-2">
+                                <button type="submit" class="btn-save">Save Record</button>
+                                <a asp-action="AllResultData" class="btn btn-outline-light btn-sm border-0 opacity-75">Discard Changes</a>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <p class="mt-4 text-center text-muted small">
+                    <i class="fas fa-info-circle me-1"></i> Entering GPA scores will automatically update the student's digital transcript.
+                </p>
+            </main>
+        </div>
+    </div>
+
+</body>
+</html>
